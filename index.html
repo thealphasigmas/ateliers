@@ -1,0 +1,112 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Roomform · Apartment planner</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;color:#253830;background:#ebece7;overflow:hidden}header,nav,footer,.row{display:flex;align-items:center;gap:6px}header{height:64px;padding:0 20px;background:white;border-bottom:1px solid #ddd}strong{font: bold 24px Georgia;letter-spacing:-1px;margin-right:auto}strong i{color:#ad623d}button,select,input{font:inherit;color:inherit;cursor:pointer;border:none;border-radius:10px;background:white;padding:10px}button:hover,select{background:#edf0eb}button:disabled{opacity:.35}.on,.on:hover{background:#244c40;color:white}main{height:calc(100dvh - 64px);display:flex}aside{background:#fff;width:270px;padding:20px;display:flex;flex-direction:column}h2{font:24px Georgia;margin:0 0 14px}.row{justify-content:space-between}#items{margin-top:15px;display:grid;grid-template-columns:1fr 1fr;gap:9px;overflow:auto;align-content:start}#items button{padding:5px 0 10px;background:#f5f4ef;font-size:12px;position:relative}#items button:hover{background:#e3ebe4}#items button:before{content:'+';position:absolute;right:7px;top:2px;font-size:17px}img{width:100%;display:block}section{position:relative;flex:1;min-width:0;min-height:0;background:radial-gradient(white,#dedfd8)}canvas{display:block;touch-action:none;width:100%;height:100%}nav,footer,#edit{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;background:white;box-shadow:0 4px 20px #29312413;border-radius:14px;padding:5px;top:15px}footer,#edit{top:auto;bottom:18px}footer{font-size:12px;padding:10px 15px}#edit{max-width:98%;text-align:center}input{width:35px;padding:2px;vertical-align:middle}small{font-size:11px;color:#627069}#info{padding:5px}#zoom{position:absolute;right:12px;bottom:75px;display:grid;border-radius:10px;background:white;font-size:19px}
+@media(max-width:800px){header{height:51px;padding:0 8px}strong{font-size:19px}button,select{padding:8px 6px;font-size:12px}main{height:calc(100dvh - 51px);flex-direction:column-reverse}aside{width:100%;height:163px;padding:6px 10px}h2{font-size:19px;margin:0}#items{display:flex;margin-top:5px}#items button{min-width:99px;padding:1px 0 5px}nav{top:6px}footer,#edit{bottom:6px;font-size:11px}#zoom{right:5px;bottom:90px}#zoom button{font-size:18px}#edit button{padding:8px 4px}#edit{white-space:normal}#save{display:none}}
+
+#stick,#hint,#bare,.walking aside,.walking #zoom,.walking #walls,.walking footer,.walking #save,.walking #undo,.walking #empty,.walking #preset{display:none!important}
+.walking #stick,.walking #hint,.walking #bare{display:block!important}
+#stick,#hint,#dims{position:absolute;bottom:20px;left:20px}
+#stick{width:104px;height:104px;touch-action:none;background:#183e3866;border:1px solid white;border-radius:100%;box-shadow:0 3px 20px #152a2833}
+#knob{position:absolute;inset:32px;border-radius:100%;background:white;box-shadow:0 2px 9px #14292044}
+#hint{left:auto;right:14px;max-width:52%;background:#193d37cf;color:white;padding:10px;border-radius:12px;font-size:12px}
+#dims{left:12px;top:14px;bottom:auto;font-size:12px;background:#fff;color:#30504b}
+dialog{width:min(350px,94vw);border:none;border-radius:18px;padding:24px;color:#214239}dialog::backdrop{background:#19393277}dialog input{width:90px;border:1px solid #aaa;padding:9px}
+@media(max-width:1060px){#dims{top:70px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:5px 9px}nav{gap:2px}nav select{max-width:105px}}
+@media(max-width:800px){#dims{top:52px}nav button{padding:9px 6px}#room{max-width:100px}nav{padding:4px}}
+@media(max-width:380px){#room{max-width:81px}nav button{padding:8px 4px}}
+
+body,header,aside,nav,footer,#edit,#zoom,dialog,#dims{background:#191c21;color:#f5eee2;border-color:#393c42}strong i,#current,#restore{color:#edbf88}
+button,select{background:#292d33;color:#f8f4ea}button:hover,select:hover{background:#40444b}.on,.on:hover,#preset{background:#e5ba86;color:#201a18}
+#items button{background:#373a41}#items button:hover{background:#50555c}small{color:#bcbfc6}
+#picker{width:min(440px,95vw);max-height:90dvh}#choices button{display:block;text-align:left;width:100%;margin:7px 0;padding:12px;border:1px solid transparent}#choices span{display:flex;float:right}#choices small{display:block;margin-top:6px;line-height:1.4}#choices i,#preset i{display:inline-block;width:16px;height:16px;border-radius:50%;border:1px solid #fafafa66;vertical-align:middle;margin-left:-2px}#choices .chosen{border-color:#e5ba86}#preset i{width:12px;height:12px}
+.walking #preset{display:inline-block!important}
+@media(max-width:420px){header{gap:3px;padding:0 5px}header button{padding:8px 5px}strong{font-size:17px}#picker{padding:15px}footer{font-size:10px;padding:8px}}
+@media(max-width:350px){strong{font-size:14px}header button{font-size:10px}#preset i{display:none}}
+#hint{font-size:10px}#hint .row{margin-bottom:6px;font-size:13px}#hint button{font-size:21px;padding:2px 12px;background:#f2dfbf;color:#252326}
+[hidden],#rail,#rest,#placement,#endRec{display:none!important}
+.walking header,.walking #dims,.walking nav #walk{display:none!important}
+.walking main{height:100dvh;width:100vw;display:block}.walking section{height:100%;width:100%}
+.walking #rail,.walking nav{display:flex!important;align-items:center;position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;transform:none;gap:4px;padding:5px;background:#141518de;border:1px solid #ffffff29;border-radius:16px;backdrop-filter:blur(10px)}
+.walking #rail{left:auto;right:14px}.walking button,.walking select{min-height:37px;padding:8px 11px;font-size:13px}
+#rail button:first-child,#place,#use{background:#ebc696;color:#261d17}#rail #full{font-size:20px;padding:4px 10px}
+.walking #stick,.walking #hint{bottom:max(18px,env(safe-area-inset-bottom));background:#16191ece;backdrop-filter:blur(9px);border:1px solid #fff5}
+.walking #hint{padding:9px 12px;border-radius:18px;font-size:11px}.walking #hint button{font-size:21px;padding:3px 12px}
+.walking #edit,#placement,#rest{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:97%;padding:8px;background:#17191cf5;border-radius:16px;white-space:normal;text-align:center}
+.walking #edit{max-width:min(97%,620px)}#edit button{margin:2px}#edit input{height:35px}#edit #info{font-size:13px;color:#f5d8b2}
+#notice{display:none;pointer-events:none;position:absolute;top:24%;left:50%;transform:translateX(-50%);border-radius:12px;background:#16191eeb;padding:10px 14px;max-width:94%;width:max-content;text-align:center;font-size:13px}
+body.placing #placement,body.resting #rest,body.capturing #endRec{display:block!important}
+body.placing #rail,body.placing nav,body.placing #hint,body.placing #stick,body.editing #hint,body.editing #stick,body.resting #stick,body.resting #hint,body.resting #rail,body.resting nav,body.measuring #hint,body.measuring #stick{display:none!important}
+#endRec{position:absolute;right:12px;top:31%;background:#911c34;color:white}
+#status{display:block;padding:6px 3px;font-size:12px}
+dialog{max-height:85dvh;overflow:auto;border:1px solid #ffffff24;box-shadow:0 15px 60px #0005}
+dialog form{float:right}dialog label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}dialog button{margin:3px 2px}
+dialog input{background:#373940}dialog h3{color:#ddbd91;font-weight:500;margin:12px 0 5px}dialog h2{margin:8px 0 15px;font-size:23px}
+#gallery{width:min(540px,97vw);padding:15px}#goods{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#goods button{min-width:0;padding:4px 0 10px;font-size:12px;background:#373b40}
+#split{width:min(94vw,1150px)}#split label{width:49%;display:block}#split select{width:100%;margin-bottom:8px}
+@media(max-width:680px){.walking #rail,.walking nav{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:98vw;top:max(7px,env(safe-area-inset-top))}.walking #rail{top:calc(max(7px,env(safe-area-inset-top)) + 53px)}.walking button,.walking select{font-size:12px;padding:8px}.walking #room{max-width:111px}.walking #edit{width:96%;padding:5px}.walking #hint{font-size:10px}.walking #edit button{padding:7px}}
+@media(max-height:480px){.walking #rail,.walking nav{top:4px;padding:2px}.walking #rail{right:4px}.walking nav{left:4px}.walking #stick,.walking #hint{bottom:5px}.walking #edit{bottom:4px}.walking button,.walking select{padding:5px;font-size:11px}}
+
+body.garden #gardenStop,body.garden #addBtn,body.garden #measure,body.garden #compare,body.garden #stick~#hint #prev,body.garden #next{display:none!important}
+body.garden #hint{display:none!important}
+body.garden #rail #moreBtn{background:#f2dfbf;color:#24211e}
+#edit #move[hidden],#edit #use[hidden]{display:none!important}
+#edit{white-space:normal;width:min(95%,600px)}
+.walking nav,.walking #rail{z-index:4}
+@media(max-width:370px){.walking #rail button,.walking nav button{padding:6px;font-size:12px}.walking #room{width:91px}}
+@media(max-height:480px) and (min-width:481px){.walking nav{transform:none;left:6px;right:auto}.walking #rail{transform:none;right:6px;left:auto}.walking #rail button,.walking nav button{padding:4px}}
+body.resting #rest{z-index:6}
+.deck,#bringBack{display:none}
+.walking.remote #lightsPanel,.walking.viewing #camPanel,.walking.clean #bringBack{display:block}
+.deck,#bringBack{position:absolute;right:12px;top:78px;background:#16191efa;color:#fdf4e9;padding:12px;width:226px;z-index:8;border:1px solid #ffffff30;border-radius:18px;box-shadow:0 14px 34px #0003;max-height:calc(100dvh - 90px);overflow:auto}
+.deck label{display:block;margin-top:9px;font-size:13px}.deck output{float:right;color:#f6c790}.deck input{display:block;width:100%;height:27px;accent-color:#eab775}.deck .row{margin-bottom:6px}
+.deck button{min-width:39px;min-height:40px}.deck .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#lightsPanel [id^=hue]{min-width:0;width:31px;min-height:31px;border-radius:50%;border:2px solid #25282e}
+#lightsPanel [id^=hue].on{outline:2px solid white}
+#hue0{background:#ffcf91}#hue1{background:#fff1de}#hue2{background:#c7e0ff}#hue3{background:#ff90ae}#hue4{background:#ab96ff}
+body.clean.walking #rail,body.clean.walking nav,body.clean.walking #stick,body.clean.walking #hint,body.clean.walking #notice{display:none!important}
+body.clean.walking #bringBack{top:auto;bottom:18px;width:auto;opacity:.68}
+body.editing .deck,body.placing .deck,body.resting .deck{display:none!important}
+#camPanel .row:nth-child(2) button{font-size:19px}
+@media(max-width:820px){.walking #rail button{padding:6px 8px;min-height:39px}.walking #rail,.walking nav{left:50%;transform:translateX(-50%);right:auto;top:max(6px,env(safe-area-inset-top))}.walking #rail{top:calc(max(6px,env(safe-area-inset-top)) + 53px)}.deck{top:calc(max(6px,env(safe-area-inset-top)) + 110px);max-height:calc(100dvh - 132px)}}
+@media(max-width:369px){.walking #rail button{padding:5px;font-size:11px}}
+@media(max-height:480px) and (min-width:650px){.walking nav,.walking #rail{top:5px;transform:none;left:5px;right:auto}.walking #rail{left:auto;right:5px}.deck{top:56px;max-height:calc(100dvh - 64px)}}
+</style>
+<header><strong>Room<i>form</i></strong><small id=save>Saved on this device</small><button id=undo>Undo</button><button id=empty>Clear</button><button id=preset>Looks</button><button id=bare>Hide furniture</button><button id=photo class=on>Snapshot</button></header>
+<main><aside><div class=row><h2>Furniture</h2><select id=filter><option>All items</option></select></div><div id=items></div></aside>
+<section><canvas></canvas><div id=rail>
+<button id=lightPanel>Lights</button><button id=viewPanel>View</button><button id=allLooks>Looks</button><button id=addBtn>＋ Add</button><button id=moreBtn>Tools</button><button id=full aria-label="Fullscreen">⛶</button>
+</div>
+<button id=bringBack>Show controls</button>
+<div class=deck id=camPanel><div class=row><b>Camera</b><button id=vclose>✕</button></div>
+<div class=row><button id=vleft aria-label="Turn left">←</button><button id=vup aria-label="Look up">↑</button><button id=vdown aria-label="Look down">↓</button><button id=vright aria-label="Turn right">→</button></div>
+<div class=row><button id=zout>−</button><b id=zoomLabel>1.0×</b><button id=zin>＋</button></div>
+<label>Height <output id=heightNum>1.58 m</output><input id=vheight type=range min=.9 max=2 step=.02 value=1.58></label>
+<div class=row><button id=vreset>Reset</button><button id=clean>Hide controls</button></div></div>
+<div class=deck id=lightsPanel><div class=row><b>Ceiling remote</b><button id=rclose>✕</button></div>
+<label>Brightness <output id=lightNum>100%</output><input id=dim type=range min=0 max=100 value=100></label>
+<div class=row><button id=hue0 aria-label="Warm"></button><button id=hue1 aria-label="Neutral"></button><button id=hue2 aria-label="Cool"></button><button id=hue3 aria-label="Rose"></button><button id=hue4 aria-label="Lavender"></button></div>
+<div class=grid><button id=switch0>Living</button><button id=switch1>Bedroom</button><button id=switch2>Kitchen</button><button id=switch3>Baths</button><button id=master>All on/off</button><button id=toolsBtn>Ambience</button></div></div>
+<div id=notice></div>
+<div id=placement><b id=status></b><div><button id=pturn>Rotate</button><button id=pnear>Near</button><button id=pfar>Far</button><button id=cancel>Cancel</button><button id=place class=on>Place</button></div></div>
+<div id=rest><button id=rise>Stand up</button></div>
+<dialog id=amb><form method=dialog><button>✕</button></form><h2>Ambience</h2>
+<label>Time of day<select id=time><option>Morning</option><option selected>Afternoon</option><option>Sunset</option><option>Night</option></select></label>
+<label>Light tone<select id=temp><option>Warm</option><option>Neutral</option><option>Cool</option><option>Rose</option><option>Lavender</option></select></label>
+<label>Fan speed<select id=fan><option>Off</option><option selected>Low</option><option>Medium</option><option>High</option></select></label>
+<label>Curtains<select id=curtain><option>Open</option><option>Sheer</option><option>Closed</option></select></label>
+<button id=glass>Slide windows open</button><button id=up>Ceiling view</button>
+<h3>Room lights</h3><div id=lampKeys></div><h3>Doors</h3><div id=doorKeys></div></dialog>
+<dialog id=more><form method=dialog><button>✕</button></form><h2>Tour tools</h2>
+<label>Graphics<select id=quality><option>Lite</option><option selected>High</option><option>Ultra</option></select></label>
+<button id=gardenStop>Window view</button><button id=yard>Visit garden</button><button id=measure>Measure floor</button><button id=compare>Compare looks</button><button id=record>Record tour</button><button id=revert>Undo edit</button><button id=take>Snapshot</button><button id=hide>Hide furniture</button><button id=styles>Interior looks</button>
+<p>Tap a piece to edit it. Hold and drag to shift it. Swipe to look around. Tap doors, curtains, glass or switches to use them.</p></dialog>
+<dialog id=gallery><form method=dialog><button>✕</button></form><h2 id=galTitle>Add furniture</h2><div id=goods></div></dialog>
+<dialog id=custom><form method=dialog><button>✕</button></form><h2>Size & finish</h2><label>Units<select id=unit><option>cm</option><option>ft</option></select></label><label>Width<input type=number id=cw step=any></label><label>Depth<input type=number id=cd step=any></label><label>Material<select id=finish><option value="">Original</option><option value=wood>Wood</option><option value=fabric>Fabric</option><option value=leather>Leather</option><option value=metal>Metal</option><option value=marble>Marble</option></select></label><button class=on id=applySize>Apply</button><p id=err></p></dialog>
+<dialog id=split><form method=dialog><button>✕</button></form><h2>Compare looks</h2><div class=row><label><select id=left></select><img id=leftPic></label><label><select id=right></select><img id=rightPic></label></div></dialog>
+<button id=endRec>● Stop recording</button>
+<nav><select id=room></select><button id=three class=on>3D</button><button id=plan>Plan</button><button id=walk>Walk</button><button id=walls>Walls ↑</button><button id=home>Reset</button></nav><button id=dims></button><div id=stick><div id=knob></div></div><div id=hint><div class=row><button id=prev aria-label="Previous view">‹</button><b id=stop>Tour</b><button id=next aria-label="Next view">›</button></div>Tap to edit · Pinch to zoom</div>
+<dialog id=picker><div class=row><h2>Whole-home designs</h2><button aria-label="Close" onclick="this.closest('dialog').close()">✕</button></div><p>Each look saves your changes separately on this device.</p><div id=choices></div><button id=prior>Load earlier layout</button><button id=restore>Reset current look</button></dialog><dialog id=dialog><h2>Apartment scale</h2><p>Room sizes are estimates from the video. The apartment size is its bounding rectangle. If you measure the living room later, enter its inside width to scale the whole floor plan. Furniture sizes stay fixed.</p><label>Living width <input id=width type=number min=2.6 max=4.77 step=.01> m</label><p><button onclick="this.closest('dialog').close()">Cancel</button> <button class=on id=apply>Apply scale</button></p></dialog>
+<div id=zoom><button id=plus>＋</button><button id=minus>−</button></div>
+<footer><b id=current></b> · Drag to move · Pinch to zoom</footer>
+<div hidden id=edit><div id=info></div><button id=use>Use</button><button id=move>Move</button><button id=replace>Swap</button><button id=spec>Size & finish</button><input type=color id=paint aria-label="Finish"><button id=turn>↻ 45°</button><button id=shrink>Smaller</button><button id=grow>Larger</button><button id=copy>Copy</button><button id=del style="color:#ff9585">Delete</button><button id=closeEdit>×</button></div></section></main>
+<script type=module src="./app.js?v=8"></script></html>
